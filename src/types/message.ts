@@ -1,11 +1,12 @@
 export type Message = {
-    messageId: string;
-    messageType: 'text' | 'file';
-    text: string;
-    filePath?: string;
+    _id: string;
+    type: string;
+    textOrPathToFile: string;
     roomId: string;
     userId: string;
-    userName: string;
     seen: boolean;
     createdAt?: Date;
+    updatedAt?: Date;
 }
+
+export type MessagePayload = Omit<Message, '_id'>

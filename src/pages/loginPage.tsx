@@ -23,7 +23,7 @@ const LoginPage: React.FC = () => {
         localStorage.setItem('user', JSON.stringify(response.data))
         navigate('/chat')
       }
-      console.log(response.data);
+      
     } catch (error) {
       console.error(error);
     }

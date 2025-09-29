@@ -2,6 +2,7 @@ import { useCurrentUser } from "@/hooks/useCurrentUser";
 import type { Message } from "@/types/message";
 import { MessageHolder } from "./messageHolder";
 import { Spinner } from "../ui/spinner";
+import { useEffect, useRef } from "react";
 
 interface ConversationProps {
     messages: Message[] | undefined;
@@ -20,26 +21,33 @@ const anotherUserMessageStyles = {
 }
 
 const Conversation = ({ messages }: ConversationProps) => {
+    const currentUser = useCurrentUser();
+    const bottomRef = useRef<HTMLDivElement>(null);
 
-    const currentUser = useCurrentUser()
+    useEffect(() => {
+        if (bottomRef.current) {
+            bottomRef.current.scrollIntoView({ behavior: "smooth" });
+        }
+    }, [messages]);
 
-    if(!messages) {
-        return (
-            <Spinner/>
-        )
+    if (!messages) {
+        return <Spinner />;
     }
 
     return (
-        <div className="px-[24px] flex-1 border-t-1 flex flex-col justify-end">
-            {messages.map(message =>
-                <MessageHolder
-                    key={message.messageId}
-                    classNames={currentUser?._id === message.userId ? currentUserMessageStyles : anotherUserMessageStyles}
-                    message={message}
-                />
-            )}
+        <div className="px-[24px] flex-1 border-t-1 overflow-y-auto">
+            <div className="flex flex-col justify-end min-h-full gap-[12px] py-[24px]">
+                {messages.map(message => (
+                    <MessageHolder
+                        key={message._id}
+                        classNames={currentUser?._id === message.userId ? currentUserMessageStyles : anotherUserMessageStyles}
+                        message={message}
+                    />
+                ))}
+                <div ref={bottomRef} />
+            </div>
         </div>
-    )
+    );
 }
 
 export { Conversation }

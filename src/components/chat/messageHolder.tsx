@@ -22,7 +22,7 @@ const MessageHolder = ({ message, classNames = {} }: MessageProps) => {
 
     return (
         <div className={`px-[12px] py-[4px] rounded-xl max-w-[60%] ${classNames.wrapper ?? ''}`}>
-            <p className={`${classNames.text ?? ''}`}>{message.text}</p>
+            <p className={`${classNames.text ?? ''}`}>{message.textOrPathToFile}</p>
             <div className={`flex justify-end gap-[4px] ${classNames.timestamp ?? ''}`}>
                 <span>
                     {formattedTime}

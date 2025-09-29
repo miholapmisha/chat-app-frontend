@@ -17,12 +17,12 @@ const getAvatarColor = (name: string): string => {
         'bg-cyan-500'
     ];
 
-    const index = name.charCodeAt(0) % colors.length;
+    const index = name?.charCodeAt(0) % colors.length;
     return colors[index];
 };
 
 const BaseAvatar = ({ name, size }: UserAvatarProps) => {
-    const firstLetter = name.charAt(0).toUpperCase();
+    const firstLetter = name?.charAt(0).toUpperCase();
     const colorClass = getAvatarColor(name);
 
     return (

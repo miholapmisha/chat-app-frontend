@@ -14,13 +14,16 @@ export interface PublicRoom extends BaseRoom {
     type: 'public';
 }
 
-export const isPrivateRoom = (room: ChatRoom): room is PrivateRoom => {
-    return room.type === 'private';
+export const isPrivateRoom = (room: ChatRoom | undefined): room is PrivateRoom => {
+    return room?.type === 'private';
 };
 
-export const isPublicRoom = (room: ChatRoom): room is PublicRoom => {
-    return room.type === 'public';
+export const isPublicRoom = (room: ChatRoom | undefined): room is PublicRoom => {
+    return room?.type === 'public';
 };
-
 
 export type ChatRoom = PrivateRoom | PublicRoom
+
+export type ChatRoomPayload = {
+    [K in keyof ChatRoom]: ChatRoom[K] extends User[] ? string[] : ChatRoom[K];
+};

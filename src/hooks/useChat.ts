@@ -3,24 +3,20 @@ import { useCurrentUser } from "./useCurrentUser"
 import { socket } from "@/services/socket"
 import useRoomsStore from "@/store/rooms"
 import { useRooms } from "./query/useRooms"
+import type { Message } from "@/types/message"
+import useMessagesStore from "@/store/messages"
 
 const useChat = () => {
 
-    const { data: fetchedRooms } = useRooms()
+    const { fetchedRooms } = useRooms()
     const currentUser = useCurrentUser()
-    const rooms = useRoomsStore(state => state.rooms);
     const updateUserInRoom = useRoomsStore(state => state.updateUserInRoom);
-    const setRooms = useRoomsStore(state => state.setRooms)
-
-    useEffect(() => {
-        fetchedRooms && setRooms(fetchedRooms)
-    }, [fetchedRooms])
+    const { addMessage } = useMessagesStore(state => state)
 
     useEffect(() => {
 
         if (!currentUser?._id) return
 
-        socket.connect()
         socket.emit('user:connect', currentUser?._id)
 
         const onUserConnected = (userId: string) => {
@@ -37,13 +33,19 @@ const useChat = () => {
 
         socket.on('user:connected', onUserConnected)
         socket.on('user:disconnected', onUserDisconnected)
+        socket.on('message:added', (message: Message) => {
+            addMessage(message)
+        })
 
         return () => {
-            socket.disconnect()
+            socket.off('user:connected', onUserConnected)
+            socket.off('user:disconnected', onUserDisconnected)
+            socket.off('message:added')
         }
-    }, [])
 
-    return { rooms }
+    }, [currentUser?._id, updateUserInRoom, addMessage])
+
+    return { fetchedRooms }
 }
 
 export { useChat }
