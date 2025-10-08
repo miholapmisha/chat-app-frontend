@@ -2,16 +2,15 @@ import { useEffect } from "react"
 import { useCurrentUser } from "./useCurrentUser"
 import { socket } from "@/services/socket"
 import useRoomsStore from "@/store/rooms"
-import { useRooms } from "./query/useRooms"
 import type { Message } from "@/types/message"
 import useMessagesStore from "@/store/messages"
 
 const useChat = () => {
 
-    const { fetchedRooms } = useRooms()
     const currentUser = useCurrentUser()
-    const updateUserInRoom = useRoomsStore(state => state.updateUserInRoom);
-    const { addMessage } = useMessagesStore(state => state)
+    const { addMessage, updateMessage } = useMessagesStore(state => state)
+    const { updateRoom, updateUserInRoom } = useRoomsStore(state => state)
+    const { setActiveRoom } = useRoomsStore(state => state)
 
     useEffect(() => {
 
@@ -33,19 +32,43 @@ const useChat = () => {
 
         socket.on('user:connected', onUserConnected)
         socket.on('user:disconnected', onUserDisconnected)
+
         socket.on('message:added', (message: Message) => {
-            addMessage(message)
+            const currentActiveRoom = useRoomsStore.getState().activeRoom
+            if (message.roomId === currentActiveRoom?._id && message.userId !== currentUser?._id) {
+                addMessage(message.roomId, message)
+            }
+        })
+        socket.on('message:seen', (roomId: string, messageIds: string[]) => {
+            messageIds.forEach(messageId => {
+                updateMessage(roomId, messageId, { status: 'seen' })
+            })
+        })
+
+        socket.on('notification:new_message', (message: Message) => {
+            const rooms = useRoomsStore.getState().rooms
+            const activeRoom = useRoomsStore.getState().activeRoom
+            const messageRoomId = message.roomId
+
+            const room = rooms?.find(room => room._id === messageRoomId)
+            if (room) {
+                updateRoom(message.roomId, { newMessages: (room.newMessages || 0) + 1 })
+            }
+
+            if (activeRoom?._id === messageRoomId) {
+                setActiveRoom({ ...activeRoom, lastMessage: message })
+            }
+            updateRoom(messageRoomId, { lastMessage: message })
         })
 
         return () => {
             socket.off('user:connected', onUserConnected)
             socket.off('user:disconnected', onUserDisconnected)
             socket.off('message:added')
+            socket.off('notification:new_message')
         }
 
-    }, [currentUser?._id, updateUserInRoom, addMessage])
-
-    return { fetchedRooms }
+    }, [currentUser?._id, updateUserInRoom, addMessage, updateRoom])
 }
 
 export { useChat }

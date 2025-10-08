@@ -15,7 +15,7 @@ const fetchRooms = async (userId: string | undefined) => {
 
 const useRooms = () => {
     const currentUser = useCurrentUser()
-    const setRooms = useRoomsStore(state => state.setRooms)
+    const { setRooms, rooms } = useRoomsStore(state => state)
 
 
     const { data: fetchedRooms, isSuccess, } = useQuery<ChatRoom[], Error>({
@@ -28,7 +28,7 @@ const useRooms = () => {
         fetchedRooms && isSuccess && setRooms(fetchedRooms)
     }, [fetchedRooms])
 
-    return { fetchedRooms, isSuccess }
+    return { rooms, isSuccess }
 }
 
 export { useRooms }

@@ -1,5 +1,5 @@
 import type { Message } from "@/types/message";
-import { Check, CheckCheck } from "lucide-react";
+import { Check, CheckCheck, AlertCircle, LoaderCircle } from "lucide-react";
 
 interface MessageProps {
     message: Message;
@@ -11,7 +11,6 @@ interface MessageProps {
 }
 
 const MessageHolder = ({ message, classNames = {} }: MessageProps) => {
-
     const formattedTime = message.createdAt
         ? new Date(message.createdAt).toLocaleTimeString([], {
             hour: '2-digit',
@@ -20,14 +19,31 @@ const MessageHolder = ({ message, classNames = {} }: MessageProps) => {
         })
         : '';
 
+    const renderStatusIcon = () => {
+        switch (message.status) {
+            case 'failed':
+                return <AlertCircle size={16} className="text-red-500" />;
+            case 'sent':
+                return <LoaderCircle size={16} className="animate-spin" />;
+            case 'seen':
+                return <CheckCheck size={16} className="text-blue-500" />;
+            case 'delivered':
+                return <Check size={16} />;
+            default:
+                return <Check size={16} />;
+        }
+    };
+
     return (
-        <div className={`px-[12px] py-[4px] rounded-xl max-w-[60%] ${classNames.wrapper ?? ''}`}>
+        <div 
+            className={`px-[12px] py-[4px] rounded-xl max-w-[60%] ${classNames.wrapper ?? ''} ${message.status === 'failed' ? 'opacity-50' : ''}`}
+            data-id={message._id}
+            data-user={message.userId}
+        >
             <p className={`${classNames.text ?? ''}`}>{message.textOrPathToFile}</p>
-            <div className={`flex justify-end gap-[4px] ${classNames.timestamp ?? ''}`}>
-                <span>
-                    {formattedTime}
-                </span>
-                {message.seen ? <Check size={'16px'} /> : <CheckCheck size={'16px'} />}
+            <div className={`flex justify-end gap-[4px] items-center ${classNames.timestamp ?? ''}`}>
+                <span>{formattedTime}</span>
+                {renderStatusIcon()}
             </div>
         </div>
     );

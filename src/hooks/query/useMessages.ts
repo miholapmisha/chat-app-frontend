@@ -13,22 +13,22 @@ const fetchMessages = async (roomId: string): Promise<Message[]> => {
 };
 
 const useMessages = (roomId: string) => {
-    const { setMessages, messages } = useMessagesStore(state => state)
+    const { setMessages, getMessages } = useMessagesStore(state => state)
 
     const messagesQuery = useQuery({
         queryKey: ['messages', roomId],
-        queryFn: () => fetchMessages(roomId)
+        queryFn: () => fetchMessages(roomId),
+        enabled: !!roomId
     });
     const { data, ...rest } = messagesQuery
 
-    const isSuccess = messagesQuery.isSuccess
-    const fetchedMessages = data
-
     useEffect(() => {
-        isSuccess && fetchedMessages && setMessages(fetchedMessages)
-    }, [isSuccess, fetchMessages])
+        if (messagesQuery.isSuccess && data) {
+            setMessages(roomId, data)
+        }
+    }, [messagesQuery.isSuccess, data, setMessages])
 
-    return { ...rest, messages }
+    return { ...rest, messages: getMessages(roomId) }
 };
 
 export { useMessages }

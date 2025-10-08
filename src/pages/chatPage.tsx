@@ -1,24 +1,21 @@
 import { Chat } from "@/components/chat/chat"
 import { ChatSidebar } from "@/components/chatsSidebar"
+import { useRooms } from "@/hooks/query/useRooms"
 import { useSuggestedUsers } from "@/hooks/query/useSuggestedUsers"
 import { useChat } from "@/hooks/useChat"
-import { useCurrentUser } from "@/hooks/useCurrentUser"
-import type { ChatRoom } from "@/types/room"
-import { useState } from "react"
+import useRoomsStore from "@/store/rooms"
 
 const ChatPage = () => {
-    const [activeRoom, setActiveRoom] = useState<ChatRoom | undefined>(undefined)
-    const { fetchedRooms } = useChat()
+    useChat()
     const { data: suggestedUsers } = useSuggestedUsers()
-    const currentUser = useCurrentUser()
+    const { activeRoom } = useRoomsStore()
+    const { rooms } = useRooms()
 
     return (
         <div className="w-full h-[100vh] flex font-base">
             <ChatSidebar
-                suggestedUsers={suggestedUsers?.filter(suggestedUser => suggestedUser._id !== currentUser?._id)}
-                rooms={fetchedRooms}
-                setActiveRoom={setActiveRoom}
-                activeRoom={activeRoom} />
+                suggestedUsers={suggestedUsers}
+                rooms={rooms} />
 
             <Chat room={activeRoom} />
         </div>

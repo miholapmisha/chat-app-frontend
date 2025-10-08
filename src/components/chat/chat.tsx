@@ -2,7 +2,7 @@ import { isPrivateRoom, isPublicRoom, type ChatRoom, type PrivateRoom } from "@/
 import { PrivateRoomChat } from "./privateRoomChat";
 
 interface ChatProps {
-    room: ChatRoom | undefined;
+    room: ChatRoom | undefined | null;
 }
 
 const Chat = ({ room }: ChatProps) => {

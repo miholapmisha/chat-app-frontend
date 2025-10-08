@@ -2,22 +2,22 @@ import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { SearchInput } from "./common/searchInput"
 import { ChatUserItem } from "./chatUserItem";
 import { ChatRoomItem } from "./chatRoomItem";
-import { type BaseRoom, type ChatRoom } from "@/types/room";
+import { type ChatRoom } from "@/types/room";
 import type { User } from "@/types/user";
 import { Spinner } from "./ui/spinner";
 import { createRoomIdFor2Users } from "@/utils/chat";
 import { socket } from "@/services/socket";
+import useRoomsStore from "@/store/rooms";
 
 interface ChatSidebarProps {
     rooms: ChatRoom[] | undefined;
     suggestedUsers: User[] | undefined;
-    setActiveRoom: (room: ChatRoom) => void;
-    activeRoom?: BaseRoom;
 }
 
-const ChatSidebar = ({ rooms, suggestedUsers, setActiveRoom, activeRoom }: ChatSidebarProps) => {
+const ChatSidebar = ({ rooms, suggestedUsers }: ChatSidebarProps) => {
 
     const currentUser = useCurrentUser()
+    const { activeRoom, setActiveRoom } = useRoomsStore()
 
     const handleSuggestedUserClick = (user: User) => {
         if (!currentUser) return
@@ -29,7 +29,6 @@ const ChatSidebar = ({ rooms, suggestedUsers, setActiveRoom, activeRoom }: ChatS
             name: ''
         }
 
-        socket.emit('room:join', newRoom._id)
         setActiveRoom(newRoom)
     }
 
@@ -50,9 +49,8 @@ const ChatSidebar = ({ rooms, suggestedUsers, setActiveRoom, activeRoom }: ChatS
                             <ChatRoomItem
                                 key={room._id}
                                 room={room}
-                                currentUser={currentUser}
                                 onClick={() => handleRoomClick(room)}
-                                isActive={activeRoom && activeRoom._id === room._id}
+                                isActive={activeRoom !== null && activeRoom._id === room._id}
                             />
                         ))}
                     </ul>

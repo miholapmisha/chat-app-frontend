@@ -2,53 +2,41 @@ import type { ChatRoom, ChatRoomPayload } from "@/types/room";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import axios from "axios";
 import { useCurrentUser } from "../useCurrentUser";
-import { v4 as uuidv4 } from 'uuid'
+import useRoomsStore from "@/store/rooms";
 
 const createRoom = async (room: ChatRoomPayload) => {
     const res = await axios.post(`${import.meta.env.VITE_BASE_API}/api/rooms`, { ...room });
-
     return res.data;
 }
 
 const useCreateRoomMutation = () => {
-    const queryClient = useQueryClient()
-    const currentUser = useCurrentUser()
+    const { addRoom, removeRoom, updateRoom } = useRoomsStore.getState();
+    const currentUser = useCurrentUser();
+    const queryClient = useQueryClient();
 
     return useMutation({
-        mutationFn: (room: ChatRoomPayload) => createRoom(room),
+        mutationFn: (room: ChatRoom) => createRoom({ ...room, members: room.members.map(room => room._id) }),
         onMutate: async (newRoom) => {
-            await queryClient.cancelQueries({ queryKey: ['rooms', currentUser?._id] })
-            const previousRooms = queryClient.getQueryData(['rooms', currentUser?._id])
-
-            queryClient.setQueryData(['rooms', currentUser?._id], (oldData: ChatRoom[] | undefined) => {
-                const optimisticRoom = {
-                    ...newRoom,
-                    _id: `temp-${uuidv4()}`,
-                    createdAt: new Date().toISOString()
-                }
-
-                return oldData ? [...oldData, optimisticRoom] : [optimisticRoom]
-            })
-
-            return { previousRooms }
+            const tempId = newRoom._id;
+            addRoom(newRoom);
+            return { tempId };
         },
         onError: (err, newRoom, context) => {
-            console.error('Failed to create room:', err)
-            queryClient.setQueryData(['rooms', currentUser?._id], context?.previousRooms)
+            console.log("Error: ", err)
+            if (context?.tempId) {
+                removeRoom(context.tempId);
+            }
         },
         onSuccess: (data, variables, context) => {
-            queryClient.setQueryData(['rooms', currentUser?._id], (oldData: ChatRoom[] | undefined) => {
-                if (!oldData) return [data]
-
-                return oldData.map(room =>
-                    room._id.startsWith('temp-') ? data : room
-                )
-            })
-        },
-        onSettled: () => {
+            if (context?.tempId) {
+                updateRoom(context.tempId, data);
+            } else {
+                addRoom(data);
+            }
             queryClient.invalidateQueries({ queryKey: ['rooms', currentUser?._id] })
-        }
-    })
-}
 
-export { useCreateRoomMutation }
+        }
+    });
+};
+
+export { useCreateRoomMutation };

@@ -1,9 +1,12 @@
+import type { Message } from "./message";
 import type { User } from "./user";
 
 export interface BaseRoom {
     _id: string;
     members: User[];
     name?: string;
+    lastMessage?: Message;
+    newMessages?: number;
 }
 
 export interface PrivateRoom extends BaseRoom {
