@@ -2,7 +2,7 @@ import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { SearchInput } from "./common/searchInput"
 import { ChatUserItem } from "./chatUserItem";
 import { ChatRoomItem } from "./chatRoomItem";
-import { type ChatRoom } from "@/types/room";
+import { type ChatRoom, type PrivateRoom } from "@/types/room";
 import type { User } from "@/types/user";
 import { Spinner } from "./ui/spinner";
 import { createRoomIdFor2Users } from "@/utils/chat";
@@ -17,16 +17,17 @@ interface ChatSidebarProps {
 const ChatSidebar = ({ rooms, suggestedUsers }: ChatSidebarProps) => {
 
     const currentUser = useCurrentUser()
-    const { activeRoom, setActiveRoom } = useRoomsStore()
+    const { activeRoom, setActiveRoom, addRoom } = useRoomsStore()
 
     const handleSuggestedUserClick = (user: User) => {
         if (!currentUser) return
 
-        const newRoom: ChatRoom = {
+        const newRoom: PrivateRoom = {
             _id: createRoomIdFor2Users(currentUser?._id, user._id),
             members: [currentUser, user],
             type: 'private',
-            name: ''
+            name: '',
+            isOptimistic: true
         }
 
         setActiveRoom(newRoom)

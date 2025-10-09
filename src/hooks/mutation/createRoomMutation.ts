@@ -1,40 +1,55 @@
+// frontend/src/hooks/mutation/createRoomMutation.ts
 import type { ChatRoom, ChatRoomPayload } from "@/types/room";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation } from "@tanstack/react-query";
 import axios from "axios";
-import { useCurrentUser } from "../useCurrentUser";
-import useRoomsStore from "@/store/rooms";
 
 const createRoom = async (room: ChatRoomPayload) => {
     const res = await axios.post(`${import.meta.env.VITE_BASE_API}/api/rooms`, { ...room });
     return res.data;
-}
+};
 
-const useCreateRoomMutation = () => {
-    const { addRoom, removeRoom, updateRoom } = useRoomsStore.getState();
-    const currentUser = useCurrentUser();
-    const queryClient = useQueryClient();
+// Generic type for mutation context - can be anything
+type UseCreateRoomMutationOptions<TContext = unknown> = {
+    onMutate?: (newRoom: ChatRoom) => Promise<TContext> | TContext;
+    onError?: (err: Error, newRoom: ChatRoom, context: TContext | undefined) => Promise<void> | void;
+    onSuccess?: (data: ChatRoom, variables: ChatRoom, context: TContext | undefined) => Promise<void> | void;
+    onSettled?: (data: ChatRoom | undefined, error: Error | null, variables: ChatRoom, context: TContext | undefined) => Promise<void> | void;
+};
+
+const useCreateRoomMutation = <TContext = unknown>(
+    options?: UseCreateRoomMutationOptions<TContext>
+) => {
+    const { onMutate, onError, onSuccess, onSettled } = options || {};
 
     return useMutation({
-        mutationFn: (room: ChatRoom) => createRoom({ ...room, members: room.members.map(room => room._id) }),
+        mutationFn: (room: ChatRoom) => createRoom({ 
+            ...room, 
+            members: room.members.map(member => member._id) 
+        }),
+        
         onMutate: async (newRoom) => {
-            const tempId = newRoom._id;
-            addRoom(newRoom);
-            return { tempId };
+            if (onMutate) {
+                return await onMutate(newRoom);
+            }
+            return undefined as TContext;
         },
-        onError: (err, newRoom, context) => {
-            console.log("Error: ", err)
-            if (context?.tempId) {
-                removeRoom(context.tempId);
+        
+        onError: async (err, newRoom, context) => {
+            if (onError) {
+                await onError(err, newRoom, context);
             }
         },
-        onSuccess: (data, variables, context) => {
-            if (context?.tempId) {
-                updateRoom(context.tempId, data);
-            } else {
-                addRoom(data);
+        
+        onSuccess: async (data, variables, context) => {
+            if (onSuccess) {
+                await onSuccess(data, variables, context);
             }
-            queryClient.invalidateQueries({ queryKey: ['rooms', currentUser?._id] })
-
+        },
+        
+        onSettled: async (data, error, variables, context) => {
+            if (onSettled) {
+                await onSettled(data, error, variables, context);
+            }
         }
     });
 };

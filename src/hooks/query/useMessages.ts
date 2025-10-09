@@ -12,18 +12,18 @@ const fetchMessages = async (roomId: string): Promise<Message[]> => {
     return res.data;
 };
 
-const useMessages = (roomId: string) => {
+const useMessages = (roomId: string, isOptimistic?: boolean) => {
     const { setMessages, getMessages } = useMessagesStore(state => state)
-
+    
     const messagesQuery = useQuery({
         queryKey: ['messages', roomId],
         queryFn: () => fetchMessages(roomId),
-        enabled: !!roomId
+        enabled: !!roomId && !isOptimistic
     });
     const { data, ...rest } = messagesQuery
 
     useEffect(() => {
-        if (messagesQuery.isSuccess && data) {
+        if (messagesQuery.isSuccess && data && !isOptimistic) {
             setMessages(roomId, data)
         }
     }, [messagesQuery.isSuccess, data, setMessages])

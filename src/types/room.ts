@@ -10,6 +10,7 @@ export interface BaseRoom {
 }
 
 export interface PrivateRoom extends BaseRoom {
+    isOptimistic?: boolean;
     type: 'private';
 }
 

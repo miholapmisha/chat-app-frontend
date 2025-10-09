@@ -9,6 +9,7 @@ interface RoomsState {
     addRoom: (room: ChatRoom) => void;
     removeRoom: (roomId: string) => void;
     updateRoom: (roomId: string, updates: Partial<ChatRoom>) => void;
+    replaceRoom: (oldRoomId: string, newRoom: ChatRoom) => void;
     updateUserInRoom: (userId: string, updates: Partial<User>) => void;
     setActiveRoom: (room: ChatRoom | null) => void;
 }
@@ -43,6 +44,14 @@ const useRoomsStore = create<RoomsState>((set) => ({
         activeRoom: state.activeRoom
             ? updateUserInMembers(state.activeRoom, userId, updates)
             : null,
+    })),
+    replaceRoom: (oldRoomId, newRoom) => set((state) => ({
+        rooms: state.rooms?.map((room) =>
+            room._id === oldRoomId ? newRoom : room
+        ),
+        activeRoom: state.activeRoom?._id === oldRoomId 
+            ? newRoom 
+            : state.activeRoom
     })),
     setActiveRoom: (room) => set({ activeRoom: room }),
 }));
