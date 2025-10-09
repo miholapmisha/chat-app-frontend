@@ -17,7 +17,7 @@ interface ChatSidebarProps {
 const ChatSidebar = ({ rooms, suggestedUsers }: ChatSidebarProps) => {
 
     const currentUser = useCurrentUser()
-    const { activeRoom, setActiveRoom, addRoom } = useRoomsStore()
+    const { activeRoom, setActiveRoom } = useRoomsStore()
 
     const handleSuggestedUserClick = (user: User) => {
         if (!currentUser) return

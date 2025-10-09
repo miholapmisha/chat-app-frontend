@@ -125,7 +125,7 @@ const PrivateRoomChat = ({ room }: { room: PrivateRoom }) => {
                 type: 'text',
                 roomId: room._id,
                 status: 'sent',
-                textOrPathToFile: inputMessageRef.current,
+                textOrPathToFile: value,
                 userId: currentUser._id,
                 createdAt: new Date()
             }
