@@ -1,4 +1,3 @@
-// frontend/src/hooks/mutation/createRoomMutation.ts
 import type { ChatRoom, ChatRoomPayload } from "@/types/room";
 import { useMutation } from "@tanstack/react-query";
 import axios from "axios";
@@ -8,7 +7,6 @@ const createRoom = async (room: ChatRoomPayload) => {
     return res.data;
 };
 
-// Generic type for mutation context - can be anything
 type UseCreateRoomMutationOptions<TContext = unknown> = {
     onMutate?: (newRoom: ChatRoom) => Promise<TContext> | TContext;
     onError?: (err: Error, newRoom: ChatRoom, context: TContext | undefined) => Promise<void> | void;

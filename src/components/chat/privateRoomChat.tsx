@@ -97,7 +97,7 @@ const PrivateRoomChat = ({ room }: { room: PrivateRoom }) => {
                 replaceRoom(context.optimisticRoom._id, {
                     ...data,
                     members: room.members || [],
-                    isOptimistic: undefined,
+                    isOptimistic: false,
                     lastMessage: context.optimisticRoom.lastMessage
                 } as PrivateRoom)
 
@@ -112,7 +112,7 @@ const PrivateRoomChat = ({ room }: { room: PrivateRoom }) => {
                     ...data,
                     members:
                         room.members || [],
-                    isOptimistic: undefined
+                    isOptimistic: false
                 } as PrivateRoom)
             }
         }
@@ -135,10 +135,9 @@ const PrivateRoomChat = ({ room }: { room: PrivateRoom }) => {
             if (isCreatingRoom) return
 
             await createPrivateRoom({ ...room, lastMessage: newMessage })
-            createMessage({ message: newMessage })
             return
         }
-
+        
         const newMessage: MessagePayload = {
             type: 'text',
             roomId: room._id,
