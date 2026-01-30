@@ -3,12 +3,11 @@ import type { Message } from "@/types/message";
 import { MessageHolder } from "./messageHolder";
 import { Spinner } from "../ui/spinner";
 import { useEffect, useRef, useState } from "react";
-import { socket } from "@/services/socket";
 import { ArrowDown } from "lucide-react";
-import useRoomsStore from "@/store/rooms";
 
 interface ConversationProps {
     messages: Message[] | undefined;
+    onMessagesSeen?: (messageIds: string[]) => void;
 }
 
 const currentUserMessageStyles = {
@@ -23,14 +22,12 @@ const anotherUserMessageStyles = {
     timestamp: 'hidden'
 }
 
-const Conversation = ({ messages }: ConversationProps) => {
+const Conversation = ({ messages, onMessagesSeen }: ConversationProps) => {
     const currentUser = useCurrentUser();
     const bottomRef = useRef<HTMLDivElement>(null);
     const containerRef = useRef<HTMLDivElement>(null);
     const seenRef = useRef<Set<string>>(new Set());
     const prevMessagesLengthRef = useRef(messages?.length || 0);
-    const rooms = useRoomsStore(state => state.rooms)
-    const updateRoom = useRoomsStore(state => state.updateRoom)
     
     const [isNearBottom, setIsNearBottom] = useState(true);
     const [showScrollButton, setShowScrollButton] = useState(false);
@@ -104,12 +101,8 @@ const Conversation = ({ messages }: ConversationProps) => {
                 });
                 
                 if (newlySeen.length > 0) {
-                    socket.emit("message:seen", messages[0]?.roomId || '', newlySeen);
-                    const room = rooms?.find(room => room._id === messages[0]?.roomId)
-                    if (room) {
-                        const newMessages = room.newMessages ? room.newMessages - newlySeen.length : 0;
-                        updateRoom(room._id, { newMessages })
-                    }
+                    // TODO: Implement socket.emit("message:seen", ...) when adding real-time
+                    onMessagesSeen?.(newlySeen);
                 }
             },
             { threshold: 0.6 }
@@ -121,7 +114,7 @@ const Conversation = ({ messages }: ConversationProps) => {
         });
 
         return () => observer.disconnect();
-    }, [messages, currentUser?._id]);
+    }, [messages, currentUser?._id, onMessagesSeen]);
 
     useEffect(() => {
         seenRef.current.clear();

@@ -6,18 +6,17 @@ import { type ChatRoom, type PrivateRoom } from "@/types/room";
 import type { User } from "@/types/user";
 import { Spinner } from "./ui/spinner";
 import { createRoomIdFor2Users } from "@/utils/chat";
-import { socket } from "@/services/socket";
-import useRoomsStore from "@/store/rooms";
 
 interface ChatSidebarProps {
     rooms: ChatRoom[] | undefined;
     suggestedUsers: User[] | undefined;
+    activeRoom: ChatRoom | null;
+    onRoomSelect: (room: ChatRoom) => void;
 }
 
-const ChatSidebar = ({ rooms, suggestedUsers }: ChatSidebarProps) => {
+const ChatSidebar = ({ rooms, suggestedUsers, activeRoom, onRoomSelect }: ChatSidebarProps) => {
 
     const currentUser = useCurrentUser()
-    const { activeRoom, setActiveRoom } = useRoomsStore()
 
     const handleSuggestedUserClick = (user: User) => {
         if (!currentUser) return
@@ -30,12 +29,12 @@ const ChatSidebar = ({ rooms, suggestedUsers }: ChatSidebarProps) => {
             isOptimistic: true
         }
 
-        setActiveRoom(newRoom)
+        onRoomSelect(newRoom)
     }
 
     const handleRoomClick = (room: ChatRoom) => {
-        socket.emit('room:join', room._id)
-        setActiveRoom(room)
+        // TODO: Add socket.emit('room:join', room._id) when implementing real-time
+        onRoomSelect(room)
     }
 
     return (

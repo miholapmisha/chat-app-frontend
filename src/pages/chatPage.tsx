@@ -1,21 +1,25 @@
+import { useState } from "react"
 import { Chat } from "@/components/chat/chat"
 import { ChatSidebar } from "@/components/chatsSidebar"
-import { useRooms } from "@/hooks/query/useRooms"
-import { useSuggestedUsers } from "@/hooks/query/useSuggestedUsers"
-import { useChat } from "@/hooks/useChat"
-import useRoomsStore from "@/store/rooms"
+import { mockRooms, mockSuggestedUsers } from "@/data/mockData"
+import type { ChatRoom } from "@/types/room"
 
 const ChatPage = () => {
-    useChat()
-    const { data: suggestedUsers } = useSuggestedUsers()
-    const { activeRoom } = useRoomsStore()
-    const { rooms } = useRooms()
+    // Local state for active room - can be lifted to global state later
+    const [activeRoom, setActiveRoom] = useState<ChatRoom | null>(null)
+    
+    // Using mock data - replace with your state management later
+    const rooms = mockRooms
+    const suggestedUsers = mockSuggestedUsers
 
     return (
         <div className="w-full h-[100vh] flex font-base">
             <ChatSidebar
                 suggestedUsers={suggestedUsers}
-                rooms={rooms} />
+                rooms={rooms}
+                activeRoom={activeRoom}
+                onRoomSelect={setActiveRoom}
+            />
 
             <Chat room={activeRoom} />
         </div>
