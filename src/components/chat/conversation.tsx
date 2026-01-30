@@ -5,6 +5,7 @@ import { Spinner } from "../ui/spinner";
 import { useEffect, useRef, useState } from "react";
 import { socket } from "@/services/socket";
 import { ArrowDown } from "lucide-react";
+import useRoomsStore from "@/store/rooms";
 
 interface ConversationProps {
     messages: Message[] | undefined;
@@ -28,6 +29,8 @@ const Conversation = ({ messages }: ConversationProps) => {
     const containerRef = useRef<HTMLDivElement>(null);
     const seenRef = useRef<Set<string>>(new Set());
     const prevMessagesLengthRef = useRef(messages?.length || 0);
+    const rooms = useRoomsStore(state => state.rooms)
+    const updateRoom = useRoomsStore(state => state.updateRoom)
     
     const [isNearBottom, setIsNearBottom] = useState(true);
     const [showScrollButton, setShowScrollButton] = useState(false);
@@ -102,6 +105,11 @@ const Conversation = ({ messages }: ConversationProps) => {
                 
                 if (newlySeen.length > 0) {
                     socket.emit("message:seen", messages[0]?.roomId || '', newlySeen);
+                    const room = rooms?.find(room => room._id === messages[0]?.roomId)
+                    if (room) {
+                        const newMessages = room.newMessages ? room.newMessages - newlySeen.length : 0;
+                        updateRoom(room._id, { newMessages })
+                    }
                 }
             },
             { threshold: 0.6 }

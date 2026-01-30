@@ -21,6 +21,7 @@ const ChatRoomItem = ({ room, onClick, isActive }: ChatRoomItemProps) => {
 
     if (isPrivateRoom(room)) {
         const otherUser = room.members.filter(member => member._id !== currentUser?._id)[0];
+        console.log("room.newMessage>: ", room.newMessages)
         return (
             <li
                 onClick={onClick}
@@ -35,11 +36,11 @@ const ChatRoomItem = ({ room, onClick, isActive }: ChatRoomItemProps) => {
                         {renderLastMessage()}
                     </div>
                 </div>
-                {room.newMessages && room.newMessages > 0 && (
+                {(room.newMessages && room.newMessages > 0) ? (
                     <div className="w-4 h-4 bg-red-400 rounded-full text-white flex justify-center items-center text-xs">
                         {room.newMessages}
                     </div>
-                )}
+                ) : null}
             </li>
         );
     }
@@ -59,11 +60,11 @@ const ChatRoomItem = ({ room, onClick, isActive }: ChatRoomItemProps) => {
                         {renderLastMessage()}
                     </div>
                 </div>
-                {room.newMessages && room.newMessages > 0 && (
+                {(room.newMessages && room.newMessages > 0) ? (
                     <div className="w-4 h-4 bg-red-400 rounded-full text-white flex justify-center items-center text-xs">
                         {room.newMessages}
                     </div>
-                )}
+                ) : null}
             </li>
         );
     }

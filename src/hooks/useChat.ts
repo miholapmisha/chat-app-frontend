@@ -35,9 +35,17 @@ const useChat = () => {
 
         socket.on('message:added', (message: Message) => {
             const currentActiveRoom = useRoomsStore.getState().activeRoom
+            const rooms = useRoomsStore.getState().rooms
+            const roomToUpdateLastMessage = rooms?.find(room => room._id === message.roomId)
+            
+            if (roomToUpdateLastMessage) {
+                updateRoom(message.roomId, { lastMessage: message })
+            }
+
             if (message.roomId === currentActiveRoom?._id && message.userId !== currentUser?._id) {
                 addMessage(message.roomId, message)
             }
+            
         })
         socket.on('message:seen', (roomId: string, messageIds: string[]) => {
             messageIds.forEach(messageId => {
